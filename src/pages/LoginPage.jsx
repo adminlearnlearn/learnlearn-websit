@@ -10,6 +10,7 @@ import {
   doc,
   updateDoc,
   serverTimestamp,
+  increment,
 } from "firebase/firestore";
 import { db } from "../firebase";
 
@@ -20,17 +21,18 @@ function LoginPage() {
   const [password, setPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(false);
   const [error, setError] = useState("");
-
+  const [isLoading, setIsLoading] = useState(false);
   const MAX_FAILED_LOGIN = 3;
 
   const handleLogin = async (e) => {
     e.preventDefault();
     setError("");
+    setIsLoading(true);
 
     try {
       const q = query(
         collection(db, "users"),
-        where("email", "==", email.trim()),
+        where("email", "==", email.trim().toLowerCase()),
       );
 
       const snapshot = await getDocs(q);
@@ -47,23 +49,30 @@ function LoginPage() {
         ...userDoc.data(),
       };
 
-      if (user.status !== "active") {
-        setError("This account is locked. Please contact admin.");
-        return;
-      }
-
-      if (user.isLocked || user.failedLoginCount >= MAX_FAILED_LOGIN) {
-        await lockAccount(user.id);
+      if (
+        user.status !== "active" ||
+        user.isLocked ||
+        Number(user.failedLoginCount ?? 0) >= MAX_FAILED_LOGIN
+      ) {
+        // ซิงก์สถานะล็อก หากจำนวนครั้งผิดถึงเกณฑ์
+        if (Number(user.failedLoginCount ?? 0) >= MAX_FAILED_LOGIN) {
+          await lockAccount(user.id);
+        }
 
         setError("This account is locked. Please contact admin.");
         return;
       }
 
       // รหัสชั่วคราว
-      if (user.mustChangePassword && password === user.tempPassword) {
+      if (
+        user.mustChangePassword &&
+        user.tempPassword &&
+        password === user.tempPassword
+      ) {
         await updateDoc(doc(db, "users", user.id), {
           failedLoginCount: 0,
-          isLocked: false,
+          lastLoginAt: serverTimestamp(),
+          lastSeenAt: serverTimestamp(),
         });
 
         localStorage.setItem(
@@ -87,13 +96,15 @@ function LoginPage() {
       }
 
       // รหัสปกติ
-      if (!user.mustChangePassword && password === user.password) {
+      if (
+        !user.mustChangePassword &&
+        user.password &&
+        password === user.password
+      ) {
         await updateDoc(doc(db, "users", user.id), {
           failedLoginCount: 0,
-          isLocked: false,
           lastLoginAt: serverTimestamp(),
           lastSeenAt: serverTimestamp(),
-          isOnline: true,
         });
 
         localStorage.setItem(
@@ -114,6 +125,8 @@ function LoginPage() {
     } catch (err) {
       console.error("Login error:", err);
       setError("Cannot login. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   };
   const goToHomeByRole = (user) => {
@@ -136,13 +149,13 @@ function LoginPage() {
   const lockAccount = async (userId) => {
     await updateDoc(doc(db, "users", userId), {
       isLocked: true,
-      failedLoginCount: 3,
+      failedLoginCount: MAX_FAILED_LOGIN,
       status: "inactive",
     });
   };
 
   const increaseFailedLogin = async (user) => {
-    const currentFailed = user.failedLoginCount || 0;
+    const currentFailed = Number(user.failedLoginCount ?? 0);
     const nextFailed = currentFailed + 1;
 
     if (nextFailed >= MAX_FAILED_LOGIN) {
@@ -154,49 +167,59 @@ function LoginPage() {
     }
 
     await updateDoc(doc(db, "users", user.id), {
-      failedLoginCount: nextFailed,
+      failedLoginCount: increment(1),
     });
 
-    setError(`Email or password is incorrect. Attempt ${nextFailed}/3`);
+    setError(
+      `Email or password is incorrect. Attempt ${nextFailed}/${MAX_FAILED_LOGIN}`,
+    );
   };
   return (
-    <div className="min-h-screen bg-gray-100 p-8">
-      <div className="mx-auto grid min-h-[720px] max-w-7xl grid-cols-1 bg-white lg:grid-cols-2">
-        <div className="flex items-center justify-center p-10">
+    <div className="min-h-screen bg-[#f4f8f3] p-4 sm:p-8">
+      <div className="mx-auto grid min-h-[720px] max-w-7xl grid-cols-1 overflow-hidden rounded-3xl border border-transparent bg-white shadow-[0_10px_40px_-12px_rgba(31,143,22,0.25)] transition-all duration-300 hover:border-[#3ed532] hover:shadow-[0_0_0_1px_#3ed532,0_0_36px_6px_rgba(62,213,50,0.45)] lg:grid-cols-2">
+        <div className="relative hidden items-center justify-center overflow-hidden bg-gradient-to-br from-[#eafbe8] to-[#d4f5cf] p-10 lg:flex">
+          <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#3ed532]/20" />
+          <div className="absolute -bottom-28 -right-20 h-80 w-80 rounded-full bg-[#3ed532]/15" />
           <img
             src="/login.png"
             alt="Login illustration"
-            className="w-full max-w-xl"
+            className="relative w-full max-w-xl"
           />
         </div>
 
-        <div className="flex items-center justify-center p-10">
+        {/* ฝั่งฟอร์ม */}
+        <div className="flex items-center justify-center p-8 sm:p-10">
           <form onSubmit={handleLogin} className="w-full max-w-sm">
-            <h1 className="mb-16 text-center text-7xl font-light tracking-wide text-black">
-              LOGIN
-            </h1>
+            <div className="mb-12 text-center">
+              <h1 className="text-6xl font-light tracking-wide text-[#0f1f0d] sm:text-7xl">
+                LOGIN
+              </h1>
+              <div className="mx-auto mt-4 h-1.5 w-16 rounded-full bg-[#3ed532]" />
+            </div>
 
             <div className="mb-4">
               <label
                 htmlFor="email"
-                className="mb-2 block text-sm text-gray-700"
+                className="mb-2 block text-sm font-medium text-[#0f1f0d]"
               >
                 Email
               </label>
               <input
                 id="email"
                 type="email"
+                required
+                autoComplete="email"
                 placeholder="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="h-10 w-full rounded-lg border border-gray-300 px-4 text-sm outline-none focus:border-gray-500"
+                className="h-11 w-full rounded-xl border border-gray-300 bg-white px-4 text-sm text-[#0f1f0d] outline-none transition placeholder:text-gray-400 focus:border-[#3ed532] focus:ring-4 focus:ring-[#3ed532]/20"
               />
             </div>
 
             <div className="mb-5">
               <label
                 htmlFor="password"
-                className="mb-2 block text-sm text-gray-700"
+                className="mb-2 block text-sm font-medium text-[#0f1f0d]"
               >
                 Password
               </label>
@@ -204,15 +227,18 @@ function LoginPage() {
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
+                  required
+                  autoComplete="current-password"
                   placeholder="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-gray-300 px-4 text-sm outline-none focus:border-gray-500"
+                  className="h-11 w-full rounded-xl border border-gray-300 bg-white px-4 pr-11 text-sm text-[#0f1f0d] outline-none transition placeholder:text-gray-400 focus:border-[#3ed532] focus:ring-4 focus:ring-[#3ed532]/20"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 transition hover:text-[#1f8f16]"
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>
@@ -221,33 +247,35 @@ function LoginPage() {
 
             <label
               htmlFor="rememberMe"
-              className="mb-8 flex items-center gap-2 text-sm text-gray-600"
+              className="mb-8 flex cursor-pointer items-center gap-2 text-sm text-[#0f1f0d]/70"
             >
               <input
+                id="rememberMe"
                 type="checkbox"
                 checked={rememberMe}
                 onChange={(e) => setRememberMe(e.target.checked)}
-                className="h-4 w-4 accent-gray-800"
+                className="h-4 w-4 cursor-pointer accent-[#1f8f16]"
               />
               Remember me
             </label>
 
             {error && (
-              <p className="mb-4 rounded-lg bg-red-50 px-4 py-2 text-sm text-red-600">
+              <p className="mb-4 rounded-xl bg-red-50 px-4 py-2 text-sm text-red-600">
                 {error}
               </p>
             )}
 
             <button
               type="submit"
-              className="h-12 w-full rounded-full bg-[#2f2f2f] text-sm font-medium text-white transition hover:bg-black"
+              disabled={isLoading}
+              className="h-12 w-full rounded-full bg-[#3ed532] text-sm font-semibold text-[#0f1f0d] shadow-[0_6px_16px_-4px_rgba(62,213,50,0.6)] transition hover:bg-[#35c02b] hover:shadow-[0_8px_20px_-4px_rgba(62,213,50,0.7)] active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
             >
-              Login
+              {isLoading ? "Logging in..." : "Login"}
             </button>
 
             <button
               type="button"
-              className="mt-6 block w-full text-center text-sm text-gray-400 hover:text-gray-700"
+              className="mt-6 block w-full text-center text-sm text-gray-400 transition hover:text-[#1f8f16]"
             >
               Contact Us ?
             </button>
