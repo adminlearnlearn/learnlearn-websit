@@ -1,0 +1,225 @@
+/* Main Container */
+.home-container {
+  min-height: auto;
+  padding: 2rem;
+  padding-bottom: 32px;
+  background: #4B16A8;
+  border-radius: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* Header */
+.home-title,.logo {
+  color: #ffffff;
+  text-shadow: 0 6px 18px rgba(255, 255, 255, 0.35);
+  max-width: 1200px;
+  margin: 0 auto 2rem;
+  margin-right: 0.02em;
+  font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700;
+  text-align: center; 
+  text-shadow: none;
+  letter-spacing: 0.04em;
+}
+
+
+/* Theme Grid */
+.home-theme-grid {
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+/* Theme Card */
+.home-theme-card {
+  
+  width: 100%;
+  max-width: 260px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  background: #FFE34D;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+  cursor: pointer;
+
+  transition: all 0.3s ease;
+}
+
+.home-theme-card:hover {
+  transform: translateY(-5px);
+  border-color: #93c5fd;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+}
+
+.home-theme-card:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 3px;
+}
+
+/* Image */
+.home-theme-image-wrapper {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.home-theme-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.home-theme-card:hover .home-theme-image {
+  transform: scale(1.05);
+}
+
+/* Image Placeholder */
+.home-theme-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+  font-size: clamp(14px, 1.2vw, 18px);
+}
+
+/* Theme Name */
+.home-theme-name {
+  min-height: 65px;
+  padding: 14px 12px;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: clamp(17px, 1.8vw, 25px);
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+
+  transition: color 0.2s ease;
+}
+
+.home-theme-card {
+  --c: #ff8fab;                 /* สีประจำการ์ด (ถูกทับด้วย nth-child ด้านล่าง) */
+  width: 100%;
+  max-width: 260px;
+  justify-self: center;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 5px solid var(--c);
+  border-radius: 32px;
+  box-shadow: 0 8px 0 var(--c);  /* เงาแข็ง ๆ เหมือนปุ่มของเล่น */
+  cursor: pointer;
+
+  opacity: 0;
+  animation:
+    cardPop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards,
+    balloon 4s ease-in-out infinite;
+  animation-delay: var(--d, 0s), calc(var(--d, 0s) + 0.6s);
+
+  transition: box-shadow 0.15s ease;
+}
+
+/* สีประจำแต่ละใบ */
+.home-theme-card:nth-child(4n + 1) { --c: #ff8fab; }  /* ชมพู */
+.home-theme-card:nth-child(4n + 2) { --c: #4cc9f0; }  /* ฟ้า */
+.home-theme-card:nth-child(4n + 3) { --c: #ffd43b; }  /* เหลือง */
+.home-theme-card:nth-child(4n + 4) { --c: #69db7c; }  /* เขียว */
+
+@keyframes cardPop {
+  from { opacity: 0; transform: translateY(40px) scale(0.7); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ลอยเบา ๆ เหมือนลูกโป่ง */
+@keyframes balloon {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-8px) rotate(0.8deg); }
+}
+
+/* hover: ส่ายตื่นเต้น */
+.home-theme-card:hover {
+  animation: wiggle 0.5s ease-in-out infinite;
+  opacity: 1;
+}
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg) scale(1.05); }
+  25%      { transform: rotate(-3deg) scale(1.08); }
+  75%      { transform: rotate(3deg) scale(1.08); }
+}
+
+/* กด: ยุบลงเหมือนกดปุ่มจริง */
+.home-theme-card:active {
+  animation: none;
+  opacity: 1;
+  transform: translateY(6px) scale(0.96);
+  box-shadow: 0 2px 0 var(--c);
+}
+
+.home-theme-card:hover .home-theme-name {
+  color: var(--c);
+}
+
+.home-theme-name {
+  font-size: clamp(17px, 1.5vw, 22px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-theme-card,
+  .home-theme-card:hover,
+  .home-theme-card:active {
+    opacity: 1;
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .home-theme-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Small Tablet */
+@media (max-width: 768px) {
+  .home-theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+  .home-container {
+    padding: 1.25rem;
+
+  }
+
+  .home-title {
+    font-size: 1.5rem;
+  }
+
+  .home-theme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .home-theme-name {
+    font-size: 14px;
+    min-height: 58px;
+  }
+}

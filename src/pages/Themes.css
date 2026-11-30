@@ -1,0 +1,170 @@
+/* Main Container */
+.themes-container {
+  min-height: calc(100vh - 120px);
+  background: #ffffff;
+  border-radius: 2.5rem;
+  padding: 3.5rem;
+  animation: fadeIn 0.5s ease;
+}
+
+/* Header */
+.themes-header {
+  max-width: 72rem;
+  margin: 0 auto 3.5rem;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.themes-back-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.themes-back-btn:hover {
+  background: #f3f4f6;
+}
+
+.themes-title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+/* Theme Grid */
+.subtheme-grid {
+  max-width: 72rem;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 24px;
+  justify-items: center;
+}
+
+/* Individual Card */
+.subtheme-card {
+  width: 100%;
+  max-width: 190px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  background: #ffffff;
+
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.subtheme-card:hover {
+  transform: translateY(-5px);
+  border-color: #93c5fd;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.10);
+}
+
+.subtheme-card:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 3px;
+}
+
+/* Card Image */
+.subtheme-image-wrapper {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+.subtheme-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.subtheme-card:hover .subtheme-image {
+  transform: scale(1.05);
+}
+
+/* Image Placeholder */
+.subtheme-image-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #9ca3af;
+}
+
+/* Card Name */
+.subtheme-card-name {
+  min-height: 65px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+  text-align: center;
+
+  transition: color 0.2s ease;
+}
+
+.subtheme-card:hover .subtheme-card-name {
+  color: #2563eb;
+}
+
+/* Tablet */
+@media (max-width: 1024px) {
+  .subtheme-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  .themes-container {
+    padding: 1.5rem;
+    border-radius: 1.5rem;
+  }
+
+  .themes-header {
+    margin-bottom: 2rem;
+  }
+
+  .themes-title {
+    font-size: 1.5rem;
+  }
+
+  .subtheme-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .subtheme-card {
+    max-width: 190px;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

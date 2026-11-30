@@ -2,10 +2,12 @@ import { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
 import { useNavigate } from "react-router-dom";
+import "./Home.css";
 
 function Home() {
   const [themes, setThemes] = useState([]);
   const navigate = useNavigate();
+
   useEffect(() => {
     const fetchThemes = async () => {
       const snapshot = await getDocs(collection(db, "themes"));
@@ -22,44 +24,43 @@ function Home() {
   }, []);
 
   return (
-    <main className="rounded-3xl pt-2 py-10 bg-white p-8 shadow-sm">
-      <h2 className="mb-8 text-2xl font-bold text-gray-900">Theme</h2>
-      <div className="grid grid-cols-1 justify-items-center gap-10 sm:grid-cols-2 lg:grid-cols-4">
+    <main className="home-container">
+      <h2 className="home-title" aria-label="Theme">
+        {"Theme".split("").map((char, i) => (
+          <span
+            key={i}
+            className="pop-char"
+            aria-hidden="true"
+            style={{ "--d": `${i * 0.12}s` }}
+          >
+            {char === " " ? "\u00A0" : char}
+          </span>
+        ))}
+      </h2>
+
+      <div className="home-theme-grid">
         {themes.map((theme) => (
           <button
             key={theme.id}
             type="button"
-            className="group flex flex-col items-center text-center"
+            className="home-theme-card"
             onClick={() => navigate(`/themes/${theme.id}`)}
           >
-            <div
-              className="
-                flex h-52 w-full max-w-[300px]
-                items-center justify-center
-                rounded-[2rem]
-                border border-gray-200
-                bg-white
-                shadow-sm
-                group-hover:-translate-y-1
-                group-hover:shadow-xl
-                transition-all duration-300
-                hover:scale-[1.02]
-                "
-            >
+            {/* Image */}
+            <div className="home-theme-image-wrapper">
               {theme.imageUrl ? (
                 <img
                   src={theme.imageUrl}
                   alt={theme.name}
-                  className="h-full w-full rounded-[2rem] object-cover"
+                  className="home-theme-image"
                 />
               ) : (
-                <div className="flex h-full w-full items-center justify-center rounded-[2rem] bg-gray-200 text-gray-400">
-                  Image
-                </div>
+                <div className="home-theme-placeholder">Image</div>
               )}
             </div>
 
-            <p className="mt-6 text-lg font-bold text-gray-900">{theme.name}</p>
+            {/* Theme Name */}
+            <div className="home-theme-name">{theme.name}</div>
           </button>
         ))}
       </div>

@@ -12,6 +12,7 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase";
 import EmptyState from "../components/common/EmptyState";
+import "./Themes.css";
 
 function Themes() {
   const navigate = useNavigate();
@@ -20,8 +21,7 @@ function Themes() {
   const [theme, setTheme] = useState(null);
   const [subThemes, setSubThemes] = useState([]);
   const [loading, setLoading] = useState(true);
-  const hasSubThemes  = subThemes.length > 0;
-
+  const hasSubThemes = subThemes.length > 0;
 
   useEffect(() => {
     const fetchSubThemes = async () => {
@@ -52,61 +52,54 @@ function Themes() {
     );
   }
   return (
-    <main className=" animate-fadeIn rounded-[2.5rem] bg-white p-14 min-h-[calc(100vh-120px)]">
+    <main className="themes-container">
       {/* Header */}
-      <div className="mx-auto mb-14 flex max-w-6xl items-center gap-3">
+      <div className="themes-header">
         <button
           type="button"
           onClick={() => navigate("/home")}
-          className="rounded-full p-2 hover:bg-gray-100"
+          className="themes-back-btn"
         >
           <ChevronLeft size={32} />
         </button>
 
-        <h1 className="text-3xl font-bold text-gray-900">
-          {theme?.name || "Theme"}
-        </h1>
+        <h1 className="themes-title">{theme?.name || "Theme"}</h1>
       </div>
 
       {/* Grid */}
-      {!hasSubThemes  ? (
+      {!hasSubThemes ? (
         <EmptyState
           title="No sub themes found"
           message="There are no sub themes available for this theme yet."
         />
       ) : (
-        <div className="grid max-w-5xl grid-cols-3 gap-x-28 gap-y-14 justify-items-center">
-          {subThemes.map((subTheme, index) => (
+        <div className="subtheme-grid">
+          {subThemes.map((subTheme) => (
             <button
               key={subTheme.id}
+              type="button"
               onClick={() =>
                 navigate(`/themes/${themeId}/subthemes/${subTheme.id}`)
               }
-              type="button"
-              className={`group flex flex-col items-center text-center
-                        ${subThemes.length === 4 && index === 3 ? "col-start-2" : ""}
-                        ${subThemes.length === 5 && index === 3 ? "col-start-1 translate-x-24" : ""}
-                        ${subThemes.length === 5 && index === 4 ? "col-start-3 -translate-x-24" : ""}
-                        `}
+              className="subtheme-card"
             >
-              {/* Card */}
-              <div className="flex h-36 w-36 items-center justify-center rounded-2xl border border-gray-300 bg-white shadow-sm transition-all duration-300 group-hover:-translate-y-1 group-hover:shadow-lg">
+              {/* Card Image */}
+              <div className="subtheme-image-wrapper">
                 {subTheme.imageUrl ? (
                   <img
                     src={subTheme.imageUrl}
                     alt={subTheme.name}
-                    className="h-full w-full rounded-3xl object-cover"
+                    className="subtheme-image"
                   />
                 ) : (
-                  <div className="flex h-28 w-28 items-center justify-center bg-gray-200 text-gray-400">
-                    <ImageIcon size={54} />
+                  <div className="subtheme-image-placeholder">
+                    <ImageIcon size={40} />
                   </div>
                 )}
               </div>
 
-              <p className="mt-4 text-base font-bold text-gray-900">
-                {subTheme.name}
-              </p>
+              {/* Card Name */}
+              <div className="subtheme-card-name">{subTheme.name}</div>
             </button>
           ))}
         </div>

@@ -16,7 +16,8 @@ function Sidebar({ onClose, onLogout }) {
 
       {/* Menu */}
       <nav className="space-y-2 text-sm flex-1">
-        <NavLink
+       {/* เอาแดชบอร์ดออก */}
+        {/* <NavLink
           to="/admin/dashboard"
           className={({ isActive }) =>
             `block rounded-xl px-4 py-2 ${
@@ -27,7 +28,7 @@ function Sidebar({ onClose, onLogout }) {
           }
         >
           Dashboard
-        </NavLink>
+        </NavLink> */}
 
         <NavLink
           to="/admin/users"

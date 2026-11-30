@@ -49,6 +49,18 @@ function LoginPage() {
         ...userDoc.data(),
       };
 
+      const mustChange =
+        user.mustChangePassword === true ||
+        String(user.mustChangePassword).toLowerCase() === "true";
+      const tempPassword = String(user.tempPassword ?? "").trim();
+      const normalPassword = String(user.password ?? "");
+
+      const isTempMatch =
+        mustChange && tempPassword !== "" && password.trim() === tempPassword;
+
+      const isNormalMatch =
+        !mustChange && normalPassword !== "" && password === normalPassword;
+
       if (
         user.status !== "active" ||
         user.isLocked ||
@@ -62,13 +74,8 @@ function LoginPage() {
         setError("This account is locked. Please contact admin.");
         return;
       }
-
-      // รหัสชั่วคราว
-      if (
-        user.mustChangePassword &&
-        user.tempPassword &&
-        password === user.tempPassword
-      ) {
+      //เช็ครหัส
+            if (isTempMatch || isNormalMatch) {
         await updateDoc(doc(db, "users", user.id), {
           failedLoginCount: 0,
           lastLoginAt: serverTimestamp(),
@@ -85,41 +92,18 @@ function LoginPage() {
           }),
         );
 
-        navigate("/change-password", {
-          state: {
-            userId: user.id,
-            role: user.role,
-          },
-        });
-
+        if (isTempMatch) {
+          navigate("/change-password", {
+            state: { userId: user.id, role: user.role },
+          });
+        } else {
+          goToHomeByRole(user);
+        }
         return;
       }
 
-      // รหัสปกติ
-      if (
-        !user.mustChangePassword &&
-        user.password &&
-        password === user.password
-      ) {
-        await updateDoc(doc(db, "users", user.id), {
-          failedLoginCount: 0,
-          lastLoginAt: serverTimestamp(),
-          lastSeenAt: serverTimestamp(),
-        });
 
-        localStorage.setItem(
-          "currentUser",
-          JSON.stringify({
-            id: user.id,
-            email: user.email,
-            role: user.role,
-            name: user.name ?? user.username ?? "",
-          }),
-        );
-
-        goToHomeByRole(user);
-        return;
-      }
+     
 
       await increaseFailedLogin(user);
     } catch (err) {
@@ -135,7 +119,7 @@ function LoginPage() {
       .toLowerCase();
 
     if (role === "admin") {
-      navigate("/admin/dashboard", { replace: true });
+      navigate("/admin/users", { replace: true });
       return;
     }
 

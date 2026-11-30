@@ -40,14 +40,15 @@ function AppRoutes() {
       </Route>
 
       <Route element={<ProtectedRoute allowedRoles={["Admin"]} />}>
-        <Route
+        {/* <Route
           path="/admin/dashboard"
           element={
             <AdminLayout>
               <AdminDashboard />
             </AdminLayout>
           }
-        />
+        /> */}
+        /* เอาแดชบอร์ดออก */
         <Route
           path="/admin/users"
           element={

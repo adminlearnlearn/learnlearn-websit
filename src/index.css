@@ -2,15 +2,39 @@
 @import "tailwindcss";
 
 
+@font-face {
+  font-family: "KidWeb";
+  src: url("/Kid_web-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  
+}
+
+
 body {
   margin: 0;
-  font-family: "Roboto", Arial, sans-serif;
-
+  font-family: "KidWeb", Arial, sans-serif;
+  font-kerning: none;
+  font-variant-ligatures: none;
+  -webkit-font-smoothing: auto;
+  text-rendering: geometricPrecision;
 }
 
 #root {
   min-height: 100vh;
   margin: 0;
+}
+:root {
+  --purple-dark: #4816A8;
+  --purple-main: #6828D9;
+  --purple-bright: #974DFF;
+  --yellow: #FFE34D;
+  --orange: #FF9A3D;
+  --pink: #FF5FA2;
+  --cyan: #36C9D4;
+  --green: #7ED957;
+  --text-dark: #26134A;
 }
 
 * {
@@ -675,21 +699,22 @@ body {
       transform: translateY(0.15vmax);
     }
   }
+
   @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .animate-fadeIn {
+    animation: fadeIn 0.45s ease;
   }
-}
-
-.animate-fadeIn {
-  animation: fadeIn 0.45s ease;
-}
 
 
 
